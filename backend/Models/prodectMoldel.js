@@ -10,7 +10,17 @@ const productSchema = new mongoose.Schema({
   status: { type: String, enum: ["Available", "Out of stock"], default: "Available" },
 }, { timestamps: true });
 
-productSchema.plugin(AutoIncrement, { inc_field: 'id' });
+productSchema.pre("updateOne", function(next){
+  const update = this.getUpdate()
+
+    const quantity = update.$set?.quantity
+
+    if(quantity !== undefined){
+      update.$set.status = quantity > 0 ? "Available" : "Out of stock"
+
+    }
+    next()
+});
 
 
 
